@@ -1,25 +1,48 @@
-const router = require('express').Router();
+const express = require('express');
+const router = express.Router();
 const db = require('../db');
 
-router.get('/', async (_, res, next) => {
-  try {
-    const [rows] = await db.query('SELECT * FROM disciplina ORDER BY id_disciplina');
-    res.json(rows);
-  } catch(e){ next(e); }
+// Listar disciplinas
+router.get('/', (req, res) => {
+    db.query('SELECT * FROM disciplina', (erro, resultados) => {
+        if (erro) {
+            console.log(erro);
+            res.status(500).send("Erro ao buscar disciplinas");
+        } else {
+            res.json(resultados);
+        }
+    });
 });
-router.post('/', async (req, res, next) => {
-  try {
+
+// Cadastrar disciplina
+router.post('/', (req, res) => {
     const { nome, carga } = req.body;
-    const [r] = await db.query(
-      'INSERT INTO disciplina (nome, carga_horaria) VALUES (?,?)',
-      [nome, carga || 0]);
-    res.status(201).json({ id_disciplina: r.insertId });
-  } catch(e){ next(e); }
+    
+    // O banco espera 'carga_horaria', então passamos o valor de 'carga' para ele
+    const sql = 'INSERT INTO disciplina (nome, carga_horaria) VALUES (?, ?)';
+    
+    db.query(sql, [nome, carga], (erro, resultado) => {
+        if (erro) {
+            console.log(erro);
+            res.status(500).send("Erro ao cadastrar");
+        } else {
+            res.json({ mensagem: "Disciplina cadastrada com sucesso!" });
+        }
+    });
 });
-router.delete('/:id', async (req, res, next) => {
-  try {
-    await db.query('DELETE FROM disciplina WHERE id_disciplina=?', [req.params.id]);
-    res.json({ ok: true });
-  } catch(e){ next(e); }
+
+// Excluir disciplina
+router.delete('/:id', (req, res) => {
+    const id = req.params.id;
+    
+    db.query('DELETE FROM disciplina WHERE id_disciplina = ?', [id], (erro, resultado) => {
+        if (erro) {
+            console.log(erro);
+            res.status(500).send("Erro ao excluir");
+        } else {
+            res.json({ mensagem: "Disciplina excluída!" });
+        }
+    });
 });
+
 module.exports = router;

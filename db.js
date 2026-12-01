@@ -1,13 +1,11 @@
-const mysql = require('mysql2/promise');
+const mysql = require('mysql2');
 
-const pool = mysql.createPool({
-  host: 'localhost',
-  user: 'root',
-  password: '',
-  database: 'educontrol',
-  waitForConnections: true,
-  connectionLimit: 10,
-  dateStrings: true
+// Conexão direta com o banco de dados
+const db = mysql.createPool({
+    host: 'localhost',
+    user: 'root',
+    password: '',
+    database: 'educontrol'
 });
 
-module.exports = pool;
+module.exports = db;
